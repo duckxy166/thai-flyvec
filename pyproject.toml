@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "python-docx>=1.1"]  # python-docx builds the paper (scripts/build_paper.py)
 
 [project.urls]
 Repository = "https://github.com/duckxy166/thai-flyvec"

@@ -2,6 +2,16 @@
 
 บันทึกผลทดลองระหว่างทาง ทั้งที่ยังไม่ใช่ผลหลักของรายงาน เพื่อไม่ให้หายไปกับ environment ชั่วคราว
 
+## 2569-12-01 ทดสอบนัยสำคัญ วัดเวลา และร่างบทความงานประชุมวิชาการ (#70, #71, #72)
+
+ทำใน environment บนคลาวด์ (Linux, Intel Xeon 2.1 GHz 4 คอร์, RAM 15.7 GB, Python 3.13.18, NumPy 2.5.4, gensim 4.4.0, ติดตั้งตาม `requirements-lock.txt`) คลังข้อความที่สร้างใหม่ตรงกับเดิม (22,475 บทความ, 10,000,129 โทเคน) `pytest` ผ่าน 112 ข้อ
+
+- **เทรนใหม่ที่ w = 11, seed 0, 1, 2** ด้วย `run_experiments.py --w 11 --seeds S --models-dir models/lr0.3` พร้อมกัน 3 seed (ราว 27 นาที) FlyVec ได้ energy และผลตรงกับ `results/raw_results.csv` ทุกค่า ค่าเฉลี่ยของ word2vec และ fastText ต่างจากเดิมไม่เกิน 0.004 ส่วน word2vec ไบนารีต่างได้ถึง 0.016 ที่ k = 8-32 และ 0.074 ที่ k = 4 (WordSim 0.261 → 0.186) GloVe เทรนด้วย thread เดียว 50 รอบ (ราว 23 นาทีต่อ seed ขณะมีงานอื่นรันพร้อมกัน) ได้ SimLex 0.440 และ WordSim 0.495 (เดิม 0.442 และ 0.496)
+- **ทดสอบนัยสำคัญ (#70, D12)** `run_significance.py` เก็บผลทำนายรายข้อ 3 seed (ราว 20 นาทีต่อ seed เมื่อรัน 3 seed พร้อมกัน) แล้วสุ่มซ้ำ 10,000 ครั้ง ผลใน `results/significance/` ครั้งแรกรัน 3 process พร้อมกันแล้วหน่วยความจำไม่พอ เพราะ prachathai ที่ตัดคำแล้วใช้ 6.6 GB ต่อ process จึงแก้ `load_prachathai` ให้เก็บ str เดียวต่อคำที่ไม่ซ้ำ เหลือ 1.2 GB (ยังขึ้นถึง 7 GB ชั่วครู่ตอนโหลด จึงต้องเริ่มแต่ละ process ห่างกันราว 1 นาที)
+- **เวลา (#71, D13)** `run_timing.py --train` เทรนทุกโมเดลด้วย thread เดียว: FlyVec 4.51 ± 0.21, word2vec 3.61 ± 0.26, fastText 6.21 ± 0.10, GloVe 19.16 ± 0.50 นาที เวลาตอนใช้งานวัดตอนเครื่องว่าง: เทียบคู่คำ 71 ns (FlyVec) กับ 413 ns (word2vec), 10 คำใกล้ที่สุด 0.52 ms กับ 1.18 ms ผลใน `results/timing/`
+- **บทความ (#72)** `docs/paper/paper.md` → `python scripts/build_paper.py --pdf` ได้ `docs/paper/thai-flyvec-paper.docx` 8 หน้าตามเทมเพลต oral ภาษาอังกฤษ (แปลงเป็น PDF ด้วย LibreOffice เพื่อนับหน้า ฟอนต์ในเครื่องนี้คือ Liberation Serif ซึ่งกว้างเท่า Times New Roman) รูปขาวดำ 5 รูปจาก `make_paper_figures.py` ตาราง 7 ตาราง โดย `make_paper_tables.py --check` ตรวจว่าทุกแถวตรงกับไฟล์ใน `results/` ยังต้องเติมชื่อผู้แต่ง สังกัด อีเมล และชื่อการประชุมในหัวกระดาษ
+- ข้อสรุปที่เปลี่ยนจากรายงานเดิม: (1) FlyVec ชนะ word2vec ไบนารีในงานจัดหมวดข่าวอย่างมีนัยสำคัญเฉพาะ k = 8, 16 ไม่ใช่ทุกค่า k (2) ความต่างจาก word2vec ไบนารีในความคล้ายของคำไม่มีนัยสำคัญทุกค่า k ทั้งด้านที่ FlyVec ดีกว่าและแย่กว่า (3) เวลาเทรนของ FlyVec ช้ากว่า word2vec เพียง 1.25 เท่าเมื่อใช้ thread เดียวเท่ากัน ไม่ใช่ 1.7-4.6 เท่า แต่ก็ไม่ได้เร็วกว่า
+
 ## 2569-11-21 เพิ่ม baseline GloVe (w = 11, 3 seed)
 
 รัน `python scripts/run_glove.py --models-dir models/lr0.3 --w 11 --seeds 0 1 2 --epochs 50 --workers 8` บนเครื่อง Windows (28 คอร์, Python 3.13.14, NumPy 2.5.4, `results/analysis/glove_machine.json`) เทรน GloVe 300 มิติ (`x_max = 100`, `alpha = 0.75`, AdaGrad `lr = 0.05`, 50 รอบ) บนคลังข้อความและคลังศัพท์ 20,000 คำชุดเดียวกัน (`w = 11` ได้คู่การเกิดร่วม 10,569,983 คู่) `pytest` ผ่าน 86 ข้อ และเก็บผลแยกใน `results/analysis/` โดยไม่เขียนทับ `results/raw_results.csv`
