@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -87,6 +88,63 @@ def test_experiments_and_summary(data_dir, tmp_path):
         "--epochs", "1", "--reuse", "--skip-sentiment")  # fmt: skip
     again = pd.read_csv(tmp_path / "again" / "raw_results.csv")
     assert "wisesight" not in set(again.task)
+
+
+def test_significance_from_saved_models(data_dir, tmp_path):
+    models, results = tmp_path / "models", tmp_path / "results"
+    common = ["--data-dir", str(data_dir), "--models-dir", str(models), "--results-dir", str(results)]
+    run("run_experiments", *common, "--w", "5", "--seeds", "0", "1", "--epochs", "1", "--workers", "1",
+        "--skip-sentiment")  # fmt: skip
+    run("run_significance", *common, "--w", "5", "--seeds", "0", "1", "--skip-topic", "--n-boot", "40")
+
+    out = results / "significance"
+    data = np.load(out / "predictions.npz")
+    assert list(data["seeds"]) == [0, 1]
+    assert data["th-simlex-999/flyvec_k8"].shape == (2, len(data["th-simlex-999/gold"]))
+    assert data["wisesight/word2vec"].shape == (2, len(data["wisesight/gold"]))
+    assert "prachathai/gold" not in data
+
+    table = pd.read_csv(out / "comparisons.csv")
+    assert set(table.task) == {"th-simlex-999", "th-wordsim-353", "wisesight"}
+    # FlyVec at 3 hash lengths against binarized word2vec, word2vec and fastText (no GloVe model here)
+    assert len(table) == 3 * 3 * 3
+    assert set(table.model_b) == {"word2vec_binary_k8", "word2vec_binary_k16", "word2vec_binary_k32",
+                                  "word2vec", "fasttext"}  # fmt: skip
+    assert set(table.verdict) <= {"FlyVec better", "FlyVec worse", "no significant difference"}
+    assert "TH-SimLex-999" in (out / "summary.md").read_text(encoding="utf-8")
+
+    # the saved predictions are enough to resample again
+    (out / "comparisons.csv").unlink()
+    run("run_significance", "--results-dir", str(results), "--summarize-only", "--n-boot", "20")
+    assert (out / "comparisons.csv").exists()
+
+
+def test_timing_trains_on_one_thread_and_measures_use_time(data_dir, tmp_path):
+    models, results = tmp_path / "models", tmp_path / "results"
+    run("run_timing", "--data-dir", str(data_dir), "--models-dir", str(models), "--results-dir", str(results),
+        "--w", "5", "--seeds", "0", "--epochs", "1", "--glove-epochs", "2", "--train",
+        "--pairs", "300", "--queries", "5", "--repeats", "2")  # fmt: skip
+
+    out = results / "timing"
+    train = pd.read_csv(out / "train.csv")
+    assert list(train.model) == ["flyvec", "word2vec", "fasttext", "glove"]
+    assert (train.threads == 1).all() and (train.train_minutes > 0).all()
+
+    inference = pd.read_csv(out / "inference.csv")
+    assert set(inference.model) == {"flyvec", "word2vec_binary", "word2vec", "glove", "fasttext"}
+    assert set(inference.operation) == {"pair", "neighbours", "classify"}
+    assert (inference.median_seconds_per_call > 0).all()
+    table_mb = inference.drop_duplicates("model").set_index("model").table_mb
+    assert table_mb["flyvec"] < table_mb["word2vec"] / 20  # 7 words of 64 bits against 300 float32
+    summary = (out / "summary.md").read_text(encoding="utf-8")
+    assert "times FlyVec" in summary and "400 bits" in summary
+    assert (out / "machine.json").exists()
+
+    # --reuse keeps the saved models and their times instead of training again
+    run("run_timing", "--data-dir", str(data_dir), "--models-dir", str(models), "--results-dir", str(results),
+        "--w", "5", "--seeds", "0", "--train", "--reuse", "--skip-inference")  # fmt: skip
+    again = pd.read_csv(out / "train.csv")
+    assert list(again.train_minutes) == list(train.train_minutes)
 
 
 def test_thai_output_survives_a_non_utf8_pipe(data_dir, tmp_path):
