@@ -4,6 +4,7 @@ authors: Saharat Udomwatthawi^1\*^
 affiliation: ^1^Thammasat University, Thailand
 emails: Email: mr.saharat.u@gmail.com\*
 note: \*Corresponding author
+header: The 15^th^ Asia Undergraduate Conference on Computing (AUCC) 2027
 keywords: word embedding, FlyVec, sparse binary code, Thai language, semantic search
 ---
 
