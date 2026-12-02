@@ -318,7 +318,21 @@ def load_prachathai(raw_dir: str | Path, cache: str | Path | None = None, worker
     """
     if cache is not None and Path(cache).exists():
         data = json.loads(Path(cache).read_text(encoding="utf-8"))
-        return {split: (tokens, labels) for split, (tokens, labels) in data.items()}
+        # 67,889 long articles: keep one str per distinct word instead of one per token (several
+        # GB less). The kept strings are fresh copies, so the memory of the parsed file can go back.
+        shared: dict[str, str] = {}
+
+        def share(token: str) -> str:
+            kept = shared.get(token)
+            if kept is None:
+                kept = shared[token] = "".join(list(token))
+            return kept
+
+        splits = {}
+        for split in list(data):
+            tokens, labels = data.pop(split)
+            splits[split] = ([[share(t) for t in doc] for doc in tokens], labels)
+        return splits
 
     from multiprocessing import Pool
 
@@ -347,13 +361,17 @@ def load_prachathai(raw_dir: str | Path, cache: str | Path | None = None, worker
     return splits
 
 
-def topic_classification(embed, splits, Cs=SENTIMENT_C, seed: int = 0, n_jobs: int = 1):
+def topic_classification(
+    embed, splits, Cs=SENTIMENT_C, seed: int = 0, n_jobs: int = 1, return_predictions: bool = False
+):
     """Multi-label topic classification on prachathai-67k sentence vectors (H3).
 
     Same features as `sentiment` (mean word vector, D8) with one logistic
     regression per topic (one-vs-rest). C is picked by macro-F1 on validation,
     then the model is scored once on test. Returns macro-F1, micro-F1, the
     chosen C and the number of articles with no known word (`n_empty`).
+    With `return_predictions` the 0/1 test predictions `(n_articles, n_topics)`
+    are added as `test_pred`.
     """
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import f1_score
@@ -382,12 +400,15 @@ def topic_classification(embed, splits, Cs=SENTIMENT_C, seed: int = 0, n_jobs: i
     _, C, clf = best
     X_test, y_test = features["test"]
     predicted = clf.predict(X_test)
-    return {
+    result = {
         "macro_f1": float(f1_score(y_test, predicted, average="macro", zero_division=0)),
         "micro_f1": float(f1_score(y_test, predicted, average="micro", zero_division=0)),
         "C": C,
         "n_empty": n_empty,
     }
+    if return_predictions:
+        result["test_pred"] = predicted
+    return result
 
 
 # --- resources ------------------------------------------------------------------

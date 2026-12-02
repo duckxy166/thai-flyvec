@@ -85,6 +85,8 @@ jsonschema-specifications==2025.9.1
     # via jsonschema
 kiwisolver==1.5.1
     # via matplotlib
+lxml==6.2.1
+    # via python-docx
 markupsafe==3.0.4
     # via jinja2
 matplotlib==3.11.2
@@ -158,6 +160,8 @@ python-dateutil==4.0.0
     # via
     #   matplotlib
     #   pandas
+python-docx==1.2.0
+    # via thai-flyvec (pyproject.toml)
 python-multipart==0.0.33
     # via streamlit
 pyyaml==6.0.3
@@ -208,6 +212,7 @@ typing-extensions==4.16.0
     #   anyio
     #   httpx2
     #   huggingface-hub
+    #   python-docx
     #   referencing
     #   starlette
     #   streamlit

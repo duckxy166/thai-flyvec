@@ -22,6 +22,16 @@ Thai FlyVec เป็นโครงงานโอเพนซอร์สท�
 | [สไลด์ (PDF)](docs/slides/slides.pdf) | สไลด์นำเสนอฉบับพิมพ์ สร้างด้วย `python scripts/export_pdf.py docs/slides/index.html docs/slides/slides.pdf` |
 | [ผลวิเคราะห์ว่า FlyVec เก่งอะไร](results/analysis/summary.md) | คำหายาก, ข้อความที่มีคำนอกคลังศัพท์ และการจัดหมวดข่าว prachathai-67k (D11) |
 
+## บทความงานประชุมวิชาการ
+
+บทความภาษาอังกฤษตามเทมเพลตนำเสนอแบบ oral ของงานประชุม (ร่างสำหรับส่งอาจารย์ที่ปรึกษาตรวจ ยังต้องเติมชื่อผู้แต่ง สังกัด และอีเมล)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [บทความ (DOCX)](docs/paper/thai-flyvec-paper.docx) และ [ตัวอย่าง PDF](docs/paper/thai-flyvec-paper.pdf) | 8 หน้า: Introduction, Methodology, Results (ความคล้ายของคำพร้อมผลทดสอบนัยสำคัญ, time complexity, exploratory data analysis), Discussion and Conclusion สร้างจาก [`docs/paper/paper.md`](docs/paper/paper.md) ด้วย `python scripts/build_paper.py --pdf` |
+| [ผลทดสอบนัยสำคัญ](results/significance/summary.md) | FlyVec เทียบกับ word2vec ไบนารี, word2vec, GloVe และ fastText ด้วย multi-bootstrap และ Holm (D12) |
+| [เวลาเทรนและเวลาตอนใช้งาน](results/timing/summary.md) | ทุกโมเดลด้วย thread เดียวบนเครื่องเดียวกัน (D13) |
+
 ## ลองเล่นบนเว็บ
 
 เปิดในเบราว์เซอร์ได้ทันที ไม่ต้องติดตั้งอะไร (คำนวณในเบราว์เซอร์จากโมเดลที่เทรนแล้ว)
@@ -37,6 +47,7 @@ Thai FlyVec เป็นโครงงานโอเพนซอร์สท�
 
 ## สารบัญ
 
+- [บทความงานประชุมวิชาการ](#บทความงานประชุมวิชาการ)
 - [ลองเล่นบนเว็บ](#ลองเล่นบนเว็บ)
 - [หลักการทำงาน](#หลักการทำงาน)
 - [คำถามวิจัย](#คำถามวิจัย)
@@ -88,6 +99,11 @@ FlyVec เลียนแบบวงจรรับกลิ่นของแ�
 2. **การจำแนกความรู้สึก** macro-F1 ต่างจาก word2vec ไม่เกิน 0.006 เมื่อ k ≥ 16 ซึ่งอยู่ภายในส่วนเบี่ยงเบนมาตรฐาน ขณะที่รหัสเล็กกว่า 24.8 เท่า เวลาเทรนของการ implement ด้วย NumPy บน CPU คอร์เดียวนานกว่า word2vec ของ gensim 1.7–4.6 เท่า
 3. **ความยาว hash** k = 16–32 ให้ผลดีที่สุดโดยรวม ส่วน k = 8 สั้นกว่าและยังให้ ρ ใกล้เคียง แต่ macro-F1 ลดลงเล็กน้อย
 
+ผลเพิ่มเติมสำหรับบทความ (w = 11, 3 seed)
+
+4. **นัยสำคัญทางสถิติ** (D12, [results/significance/summary.md](results/significance/summary.md)) ที่ k เท่ากัน FlyVec ไม่ต่างจาก word2vec ไบนารีอย่างมีนัยสำคัญในความคล้ายของคำ แย่กว่า fastText ทั้งสองชุดและแย่กว่า word2vec บน SimLex อย่างมีนัยสำคัญ ในงานจัดหมวดข่าว prachathai-67k ดีกว่า GloVe อย่างมีนัยสำคัญทุกค่า k และต่างจาก word2vec กับ fastText ไม่เกิน 0.004 macro-F1 ส่วน wisesight ไม่มีคู่ใดต่างอย่างมีนัยสำคัญ
+5. **เวลา** (D13, [results/timing/summary.md](results/timing/summary.md)) เมื่อเทรนด้วย thread เดียวเท่ากันทุกโมเดล FlyVec ใช้ 4.5 นาที ช้ากว่า word2vec (3.6 นาที) 1.25 เท่า เร็วกว่า fastText (6.2 นาที) และ GloVe (19.2 นาที) ตอนใช้งาน รหัส 400 บิตเทียบคู่คำเร็วกว่าเวกเตอร์ทศนิยม 5.8 เท่า และค้นหา 10 คำใกล้ที่สุดเร็วกว่า 2.3 เท่า
+
 ตารางครบทุกค่าอยู่ใน [results/summary.md](results/summary.md) และ [notebooks/results.ipynb](notebooks/results.ipynb)
 
 ## การติดตั้ง
@@ -120,6 +136,17 @@ streamlit run app/streamlit_app.py       # demo: พิมพ์คำ แล้
 
 เวลาโดยประมาณบน CPU 4 คอร์: ตัดคำราว 1 นาที, FlyVec 3–10 นาทีต่อการตั้งค่า (3 epoch) โดยเพิ่มขึ้นตาม w, word2vec 2 นาที และ fastText 2–4 นาที (ค่าเฉลี่ยจาก `results/resources.csv` ซึ่งรันครั้งละ 4 การตั้งค่าพร้อมกัน) การทดลองครบทุกการตั้งค่าใช้เวลาราว 40 นาทีเมื่อรันครั้งละ 4 การตั้งค่า
 
+การวิเคราะห์เพิ่มเติมและบทความ (ต้องมีโมเดล w = 11 ครบ 3 seed ใน `models/lr0.3/` รวม GloVe จาก `scripts/run_glove.py`)
+
+```bash
+python scripts/run_analysis.py               # คำหายาก, คำนอกคลังศัพท์, จัดหมวดข่าว → results/analysis/ (D11)
+python scripts/run_significance.py           # ทดสอบนัยสำคัญของความต่างจาก baseline → results/significance/ (D12)
+python scripts/run_timing.py --train         # เวลาเทรน thread เดียว และเวลาตอนใช้งาน → results/timing/ (D13)
+python scripts/make_paper_figures.py         # รูปขาวดำของบทความ → docs/paper/figures/
+python scripts/make_paper_tables.py --check  # ตารางของบทความจาก results/ และตรวจว่าตรงกับ paper.md
+python scripts/build_paper.py --pdf          # docs/paper/thai-flyvec-paper.docx และ PDF (ต้องมี LibreOffice)
+```
+
 - รันเฉพาะบางค่า: `python scripts/run_experiments.py --w 11 --seeds 0`
 - ใช้โมเดลที่เทรนไว้แล้ว: เพิ่ม `--reuse`
 - เปลี่ยน learning rate ของ FlyVec: `--lr` (ค่าเริ่มต้น 0.3 ตาม D10)
@@ -135,6 +162,9 @@ streamlit run app/streamlit_app.py       # demo: พิมพ์คำ แล้
 | 6 | ประเมินผล | `scripts/run_experiments.py`, `src/thai_flyvec/evaluate.py` |
 | 7 | ตารางและกราฟผลลัพธ์ | `scripts/summarize_results.py`, `src/thai_flyvec/report.py`, `notebooks/results.ipynb` |
 | 8 | Demo Streamlit | `app/streamlit_app.py` |
+| 9 | ทดสอบนัยสำคัญ (multi-bootstrap, Holm) | `scripts/run_significance.py`, `src/thai_flyvec/stats.py` |
+| 10 | เวลาเทรนและเวลาตอนใช้งาน | `scripts/run_timing.py`, `src/thai_flyvec/timing.py` |
+| 11 | บทความงานประชุมวิชาการ | `docs/paper/paper.md`, `scripts/make_paper_figures.py`, `scripts/make_paper_tables.py`, `scripts/build_paper.py` |
 
 ## การประเมินผล
 
@@ -143,6 +173,9 @@ streamlit run app/streamlit_app.py       # demo: พิมพ์คำ แล้
 | ความคล้ายคลึงของคำ | TH-WordSim-353, TH-SimLex-999 | Spearman ρ และสัดส่วนคู่คำที่อยู่นอกคลังศัพท์ |
 | การจำแนกความรู้สึก | wisesight_sentiment (4 คลาส) | accuracy และ macro-F1 (logistic regression บนค่าเฉลี่ยเวกเตอร์คำ) |
 | ทรัพยากร | คลังข้อความเดียวกัน | เวลาเทรน (นาที) และขนาดโมเดล (MB) |
+| จัดหมวดข่าว | prachathai-67k (12 หมวด, หลายหมวดต่อข่าว) | macro-F1 และ micro-F1 (logistic regression แบบ one-vs-rest) |
+| นัยสำคัญทางสถิติ | ชุดทดสอบทั้ง 4 ชุด | ช่วงความเชื่อมั่น 95% ของความต่างจาก baseline และค่า p ที่ปรับด้วย Holm |
+| เวลาตอนใช้งาน | คู่คำสุ่ม 1 ล้านคู่, คลังศัพท์ 20,000 คำ, wisesight test | เวลาต่อการเทียบคู่คำ ต่อการค้นหา 10 คำใกล้ที่สุด และต่อการจำแนกข้อความ |
 
 ## โครงสร้าง repository
 
