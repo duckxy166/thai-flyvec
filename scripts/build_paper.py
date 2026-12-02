@@ -14,7 +14,8 @@ figure, above a table) and IEEE-style numbered references.
 `paper.md` is Markdown with a few conventions:
 
 - front matter between `---` lines: `title`, `authors`, `emails`, `note`,
-  `keywords` and one `affiliation` line per affiliation
+  `keywords`, `header` (the running header, the conference name) and one
+  `affiliation` line per affiliation
 - `## Heading` is a major heading, numbered I, II, ... ; `## Abstract` and
   `## References` are not numbered; `### Heading` is a subheading (A, B, ...)
 - inline `**bold**`, `*italic*`, `~subscript~`, `^superscript^`
@@ -273,7 +274,25 @@ class PaperWriter:
 
     # -- blocks --
 
+    def set_header(self, text: str):
+        """Replace the running header of the template (the conference name) with `text`.
+
+        `^th^` makes a superscript; the first run of the template keeps its font for all of it.
+        """
+        paragraph = self.doc.sections[0].header.paragraphs[0]
+        prototype = copy.deepcopy(paragraph.runs[0]._r)
+        for run in list(paragraph.runs):
+            run._r.getparent().remove(run._r)
+        for piece, marks in parse_inline(text):
+            r = copy.deepcopy(prototype)
+            paragraph._p.append(r)
+            run = paragraph.runs[-1]
+            run.text = piece
+            run.font.superscript = True if "sup" in marks else None
+
     def title_block(self, meta: dict):
+        if meta.get("header"):
+            self.set_header(meta["header"])
         # the file's own properties still describe the template
         props = self.doc.core_properties
         props.title = meta["title"]

@@ -1,9 +1,10 @@
 ---
 title: Can a Fruit Fly Read Thai? Sparse Binary Word Embeddings for Thai Inspired by the Fruit Fly Brain
-authors: [Student Name]^1^ and [Advisor Name]^1\*^
-affiliation: ^1^Department of […], Faculty of […], […] University, […], Thailand
-emails: Emails: [student e-mail], [advisor e-mail]\*
+authors: Saharat Udomwatthawi^1\*^
+affiliation: ^1^Thammasat University, Thailand
+emails: Email: mr.saharat.u@gmail.com\*
 note: \*Corresponding author
+header: The 15^th^ Asia Undergraduate Conference on Computing (AUCC) 2027
 keywords: word embedding, FlyVec, sparse binary code, Thai language, semantic search
 ---
 
@@ -222,7 +223,7 @@ FlyVec, a word embedding learned without backpropagation by a network modelled o
 [13] S. Dasgupta, C. F. Stevens, and S. Navlakha, "A neural algorithm for a fundamental computing problem," *Science*, vol. 358, no. 6364, pp. 793–796, 2017.
 [14] D. Krotov and J. J. Hopfield, "Unsupervised learning by competing hidden units," *Proc. Natl. Acad. Sci. USA*, vol. 116, no. 16, pp. 7723–7731, 2019.
 [15] W. Phatthiyaphaibun *et al.*, "PyThaiNLP: Thai natural language processing in Python," in *Proc. 3rd Workshop for Natural Language Processing Open Source Software (NLP-OSS)*, 2023.
-[16] [Student Name], "Thai FlyVec: Source code and results," 2026. [Online]. Available: https://github.com/duckxy166/thai-flyvec
+[16] S. Udomwatthawi, "Thai FlyVec: Source code and results," 2026. [Online]. Available: https://github.com/duckxy166/thai-flyvec
 [17] F. Hill, R. Reichart, and A. Korhonen, "SimLex-999: Evaluating semantic models with (genuine) similarity estimation," *Comput. Linguist.*, vol. 41, no. 4, pp. 665–695, 2015.
 [18] L. Finkelstein, E. Gabrilovich, Y. Matias, E. Rivlin, Z. Solan, G. Wolfman, and E. Ruppin, "Placing search in context: The concept revisited," *ACM Trans. Inf. Syst.*, vol. 20, no. 1, pp. 116–131, 2002.
 [19] P. Netisopakul, G. Wohlgenannt, and A. Pulich, "Word similarity datasets for Thai: Construction and evaluation," *IEEE Access*, vol. 7, pp. 142907–142915, 2019.

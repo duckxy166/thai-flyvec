@@ -20,6 +20,7 @@ authors: First Author^1^ and Second Author^1\\*^
 affiliation: ^1^Department of Testing, Some University, Thailand
 emails: Emails: a@example.ac.th
 keywords: one, two
+header: The 3^rd^ Test Conference 2030
 ---
 
 ## Abstract
@@ -117,7 +118,10 @@ def test_build_fills_the_template(tmp_path):
     # one-column title block, two-column body, the wide table in a one-column section of its own
     columns = [s._sectPr.xpath("./w:cols/@w:num") for s in doc.sections]
     assert columns == [[], ["2"], [], ["2"]]
-    assert doc.sections[0].header.paragraphs[0].text.startswith("The ")  # the template's running header
+    header = doc.sections[0].header.paragraphs[0]
+    assert header.text == "The 3rd Test Conference 2030"  # replaces the template's sample header
+    assert [r.text for r in header.runs if r.font.superscript] == ["rd"]
+    assert not any(r.font.highlight_color for r in header.runs)
 
     thai = [r for p in doc.paragraphs for r in p.runs if r.text == "แมว"]
     assert thai and thai[0].font.name == "Tahoma"
