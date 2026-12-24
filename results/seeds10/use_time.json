@@ -1,0 +1,38 @@
+{
+ "flyvec": {
+  "table_bytes_per_word": 56.0,
+  "pair_ns": 53.24079699948925,
+  "near10_us": 388.56025600034627,
+  "classify_us": 24.513661175373965
+ },
+ "word2vec_binary": {
+  "table_bytes_per_word": 40.0,
+  "pair_ns": 45.2208859996972,
+  "near10_us": 440.7278970002153,
+  "classify_us": 37.01968962927224
+ },
+ "word2vec": {
+  "table_bytes_per_word": 1200.0,
+  "pair_ns": 377.0188610005789,
+  "near10_us": 994.8091270007354,
+  "classify_us": 37.23248558585233
+ },
+ "glove": {
+  "table_bytes_per_word": 1200.0,
+  "pair_ns": 321.3716899999781,
+  "near10_us": 947.4978079997527,
+  "classify_us": 38.86939011611457
+ },
+ "fasttext": {
+  "table_bytes_per_word": 1200.0,
+  "pair_ns": 340.2126609998959,
+  "near10_us": 938.8265249999677,
+  "classify_us": 23.958058030758732
+ },
+ "machine": {
+  "processor": "x86_64",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.4"
+ }
+}
